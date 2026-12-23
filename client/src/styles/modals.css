@@ -1,0 +1,388 @@
+/* ==========================================================================
+   Fairytale Modals — Location Lore, Discovery Journal, Settings & Sanctum
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(6, 11, 26, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fadeInBackdrop 220ms ease both;
+}
+
+@keyframes fadeInBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 640px;
+  max-height: min(90vh, 740px);
+  overflow-y: auto;
+  padding: 20px 24px;
+  animation: modalRise 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-card.wide {
+  max-width: 760px;
+}
+
+@keyframes modalRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(216, 189, 131, 0.24);
+  margin-bottom: 20px;
+}
+
+.modal-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-golden-light);
+  margin-bottom: 6px;
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  color: var(--color-golden-bright);
+  line-height: 1.2;
+}
+
+.modal-subtitle {
+  font-family: var(--font-story);
+  font-style: italic;
+  font-size: 1.12rem;
+  color: rgba(243, 232, 210, 0.85);
+  margin-top: 4px;
+}
+
+.modal-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: var(--border-gold);
+  background: rgba(38, 59, 98, 0.45);
+  color: var(--color-snow-white);
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.modal-close-btn:hover {
+  background: rgba(216, 189, 131, 0.22);
+  color: var(--color-golden-bright);
+  transform: rotate(90deg);
+}
+
+.story-paragraph {
+  font-family: var(--font-story);
+  font-size: 1.18rem;
+  line-height: 1.65;
+  color: var(--color-snow-white);
+  margin-bottom: 20px;
+}
+
+.story-highlights {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.story-highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: rgba(243, 232, 210, 0.9);
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(38, 59, 98, 0.34);
+  border: 1px solid rgba(216, 189, 131, 0.16);
+}
+
+.story-hint-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(216, 189, 131, 0.14), rgba(139, 59, 81, 0.14));
+  border: 1px solid rgba(216, 189, 131, 0.38);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--color-snow-pure);
+  margin-bottom: 22px;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(216, 189, 131, 0.18);
+}
+
+/* Journal Tabs */
+.journal-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.journal-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(243, 232, 210, 0.78);
+  background: rgba(38, 59, 98, 0.36);
+  border: 1px solid rgba(216, 189, 131, 0.22);
+  transition: all var(--transition-fast);
+}
+
+.journal-tab.active {
+  color: #101B38;
+  background: linear-gradient(135deg, #f6e1ae, #d8bd83);
+  border-color: var(--color-golden-bright);
+  font-weight: 700;
+}
+
+/* Progress Summary Banner inside Journal */
+.journal-progress-banner {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(38, 59, 98, 0.38);
+  border: 1px solid rgba(216, 189, 131, 0.28);
+  margin-bottom: 20px;
+}
+
+.journal-progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  color: var(--color-golden-bright);
+}
+
+.journal-progress-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(9, 16, 36, 0.65);
+  overflow: hidden;
+}
+
+.journal-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #536C61, #D8BD83, #FFF2CE);
+  transition: width 450ms ease;
+}
+
+/* Cards Grid for Relics & Discoveries */
+.journal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.discovery-card {
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(24, 38, 74, 0.6);
+  border: 1px solid rgba(216, 189, 131, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.discovery-card.locked {
+  opacity: 0.7;
+  border-style: dashed;
+  border-color: rgba(216, 189, 131, 0.22);
+  background: rgba(14, 23, 48, 0.55);
+}
+
+.discovery-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.discovery-icon-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: rgba(216, 189, 131, 0.16);
+  color: var(--color-golden-bright);
+}
+
+.discovery-status {
+  font-size: 0.68rem;
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(83, 108, 97, 0.45);
+  color: #B4EBD3;
+}
+
+.discovery-status.locked {
+  background: rgba(139, 59, 81, 0.35);
+  color: #F0B6C5;
+}
+
+.discovery-card h4 {
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
+  color: var(--color-snow-pure);
+}
+
+.discovery-card p {
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: rgba(243, 232, 210, 0.8);
+}
+
+/* Task Rows */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: rgba(24, 38, 74, 0.55);
+  border: 1px solid rgba(216, 189, 131, 0.22);
+}
+
+.task-row.done {
+  border-color: rgba(133, 214, 184, 0.45);
+  background: rgba(34, 64, 62, 0.38);
+}
+
+.task-title {
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  color: var(--color-snow-pure);
+}
+
+.task-desc {
+  font-size: 0.8rem;
+  color: rgba(243, 232, 210, 0.78);
+  margin-top: 2px;
+}
+
+/* Settings Rows */
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: rgba(26, 41, 78, 0.52);
+  border: 1px solid rgba(216, 189, 131, 0.2);
+}
+
+.setting-label {
+  font-family: var(--font-heading);
+  font-size: 0.84rem;
+  color: var(--color-snow-pure);
+}
+
+.setting-sub {
+  font-size: 0.76rem;
+  color: rgba(243, 232, 210, 0.72);
+  margin-top: 2px;
+}
+
+.segmented-control {
+  display: inline-flex;
+  flex-shrink: 0;
+  background: rgba(10, 18, 40, 0.75);
+  border: 1px solid rgba(216, 189, 131, 0.28);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  gap: 3px;
+}
+
+.segmented-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-family: var(--font-heading);
+  color: rgba(243, 232, 210, 0.8);
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.segmented-btn.active {
+  background: var(--color-golden-light);
+  color: #101B38;
+  font-weight: 700;
+}
+
+.range-slider {
+  width: 140px;
+  accent-color: #D8BD83;
+  cursor: pointer;
+}

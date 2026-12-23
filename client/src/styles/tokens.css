@@ -1,0 +1,47 @@
+/* ==========================================================================
+   Christmas Wonderland — Design Tokens
+   Fairytale Storybook Color Palette & Typography
+   ========================================================================== */
+
+:root {
+  /* Core Palette */
+  --color-midnight-blue: #101B38;
+  --color-midnight-deep: #091024;
+  --color-magic-blue: #263B62;
+  --color-magic-violet: #2C214C;
+  --color-golden-light: #D8BD83;
+  --color-golden-bright: #F4DCA4;
+  --color-golden-dim: rgba(216, 189, 131, 0.35);
+  --color-snow-white: #F3E8D2;
+  --color-snow-pure: #FFF9EE;
+  --color-christmas-red: #8B3B51;
+  --color-christmas-red-bright: #B24C67;
+  --color-forest-green: #536C61;
+  --color-forest-deep: #2B3D37;
+
+  /* Glass Surfaces */
+  --surface-glass: rgba(16, 27, 56, 0.78);
+  --surface-glass-heavy: rgba(12, 21, 46, 0.90);
+  --surface-glass-light: rgba(38, 59, 98, 0.55);
+
+  /* Borders & Glows */
+  --border-gold: 1px solid rgba(216, 189, 131, 0.42);
+  --border-gold-strong: 1px solid rgba(244, 220, 164, 0.75);
+  --shadow-gold-glow: 0 0 24px rgba(216, 189, 131, 0.25), 0 12px 36px rgba(5, 10, 24, 0.65);
+  --shadow-panel: 0 18px 48px rgba(4, 9, 22, 0.72), inset 0 1px 0 rgba(244, 220, 164, 0.18);
+
+  /* Typography */
+  --font-display: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+  --font-heading: 'Cinzel', Georgia, serif;
+  --font-story: 'Cormorant Garamond', Georgia, serif;
+  --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Radii & Transitions */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-slow: 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
