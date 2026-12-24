@@ -3,8 +3,9 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 /**
- * Instanced Snow-Covered Pine Forest (115 trees in 4 draw calls!)
- * + Enchanted Forest Glowing Crystal Mushrooms & Floating Golden Fireflies.
+ * Instanced Snow-Covered Pine Forest (115 trees in 4 draw calls)
+ * + Enchanted Forest Glowing Crystal Mushrooms, Crystal Flora Plants,
+ * and Floating Golden Fairytale Energy Particles.
  */
 export default function PineForest({ quality = 'high' }) {
   const trunkRef = useRef();
@@ -12,8 +13,8 @@ export default function PineForest({ quality = 'high' }) {
   const tier2Ref = useRef();
   const tier3Ref = useRef();
   const firefliesRef = useRef();
+  const magicMotesRef = useRef();
 
-  // Deterministic pseudo-random generator so village forest layout stays consistent
   const trees = useMemo(() => {
     let seed = 20251225;
     const rand = () => {
@@ -22,27 +23,24 @@ export default function PineForest({ quality = 'high' }) {
     };
 
     const list = [];
-    // Clear zones where trees must NOT spawn (paths, cottages, plaza, pond, secret door)
     const isBlocked = (x, z) => {
-      if (Math.hypot(x, z) < 13.5) return true; // Plaza
-      if (Math.abs(x) < 5.5 && z > 8 && z < 32) return true; // South entrance road
-      if (Math.hypot(x + 19, z + 10) < 9.5) return true; // Santa's Workshop
-      if (Math.hypot(x + 18, z - 12) < 7.8) return true; // Cocoa Bakery
-      if (Math.hypot(x - 18, z - 12) < 8.5) return true; // Bellmaker + Crystal Bell garden
-      if (Math.hypot(x, z + 24) < 8.2) return true; // Toymaker's Inn
-      if (Math.hypot(x + 7.5, z - 22.5) < 5.2) return true; // Starlight Gazebo
-      if (Math.hypot(x - 9.5, z + 28.8) < 6.2) return true; // Hidden Starlight Door
-      if (Math.hypot(x - 25.5, z + 17.5) < 6.5) return true; // Frozen Wishing Pond
-      if (Math.hypot(x + 24.5, z + 14.8) < 3.6) return true; // Golden Key alcove
-      if (Math.hypot(x - 20.5, z + 11.5) < 4.5) return true; // Enchanted Forest clearing
-      // Main diagonal paths clearance
+      if (Math.hypot(x, z) < 13.5) return true;
+      if (Math.abs(x) < 5.5 && z > 8 && z < 32) return true;
+      if (Math.hypot(x + 19, z + 10) < 9.5) return true;
+      if (Math.hypot(x + 18, z - 12) < 7.8) return true;
+      if (Math.hypot(x - 18, z - 12) < 8.5) return true;
+      if (Math.hypot(x, z + 24) < 8.2) return true;
+      if (Math.hypot(x + 7.5, z - 22.5) < 5.2) return true;
+      if (Math.hypot(x - 9.5, z + 28.8) < 6.2) return true;
+      if (Math.hypot(x - 25.5, z + 17.5) < 6.5) return true;
+      if (Math.hypot(x + 24.5, z + 14.8) < 3.6) return true;
+      if (Math.hypot(x - 20.5, z + 11.5) < 4.5) return true;
       if (x > 8 && x < 22 && z < -1 && z > -14) return true;
       if (x < -8 && x > -17 && z < -1 && z > -8) return true;
       if (x > 1 && x < 11 && z < -16 && z > -28) return true;
       return false;
     };
 
-    // Outer perimeter forest ring + Enchanted Forest eastern cluster
     for (let i = 0; i < 260 && list.length < 115; i++) {
       const angle = rand() * Math.PI * 2;
       const radius = 15 + rand() * 34;
@@ -50,7 +48,6 @@ export default function PineForest({ quality = 'high' }) {
       const z = Math.sin(angle) * radius;
       if (isBlocked(x, z)) continue;
 
-      // Avoid overlapping existing trees
       let tooClose = false;
       for (const t of list) {
         if (Math.hypot(t.x - x, t.z - z) < 3.3) {
@@ -69,24 +66,20 @@ export default function PineForest({ quality = 'high' }) {
   useEffect(() => {
     const dummy = new THREE.Object3D();
     trees.forEach((t, idx) => {
-      // Trunk
       dummy.position.set(t.x, 1.0 * t.scale, t.z);
       dummy.rotation.set(0, t.rotY, 0);
       dummy.scale.set(t.scale, t.scale, t.scale);
       dummy.updateMatrix();
       trunkRef.current?.setMatrixAt(idx, dummy.matrix);
 
-      // Lower bough
       dummy.position.set(t.x, 2.55 * t.scale, t.z);
       dummy.updateMatrix();
       tier1Ref.current?.setMatrixAt(idx, dummy.matrix);
 
-      // Mid bough
       dummy.position.set(t.x, 4.15 * t.scale, t.z);
       dummy.updateMatrix();
       tier2Ref.current?.setMatrixAt(idx, dummy.matrix);
 
-      // Snow-topped crown
       dummy.position.set(t.x, 5.55 * t.scale, t.z);
       dummy.updateMatrix();
       tier3Ref.current?.setMatrixAt(idx, dummy.matrix);
@@ -112,8 +105,20 @@ export default function PineForest({ quality = 'high' }) {
     []
   );
 
-  // Drifting golden fireflies in the Enchanted Forest
-  const fireflyCount = quality === 'low' ? 24 : 58;
+  // Glowing Crystal Plants (translucent prism clusters in the Enchanted Forest & north trail)
+  const crystalPlants = useMemo(
+    () => [
+      { pos: [16.2, 0, -8.5], color: '#7CF2E0', scale: 0.9 },
+      { pos: [20.4, 0, -15.8], color: '#B49BFF', scale: 1.1 },
+      { pos: [26.8, 0, -12.5], color: '#7CF2E0', scale: 1.0 },
+      { pos: [29.8, 0, -16.8], color: '#FFE099', scale: 0.85 },
+      { pos: [11.8, 0, -25.4], color: '#7CF2E0', scale: 0.95 },
+      { pos: [7.2, 0, -25.6], color: '#B49BFF', scale: 0.95 },
+    ],
+    []
+  );
+
+  const fireflyCount = quality === 'low' ? 24 : quality === 'balanced' ? 45 : 64;
   const fireflyBase = useMemo(() => {
     const arr = new Float32Array(fireflyCount * 3);
     for (let i = 0; i < fireflyCount; i++) {
@@ -124,45 +129,72 @@ export default function PineForest({ quality = 'high' }) {
     return arr;
   }, [fireflyCount]);
 
-  useFrame((state) => {
-    if (!firefliesRef.current) return;
-    const t = state.clock.elapsedTime;
-    const pos = firefliesRef.current.geometry.attributes.position;
-    for (let i = 0; i < fireflyCount; i++) {
-      const bx = fireflyBase[i * 3];
-      const by = fireflyBase[i * 3 + 1];
-      const bz = fireflyBase[i * 3 + 2];
-      pos.setXYZ(
-        i,
-        bx + Math.sin(t * 0.8 + i) * 0.85,
-        by + Math.sin(t * 1.4 + i * 1.7) * 0.45,
-        bz + Math.cos(t * 0.7 + i * 0.9) * 0.85
-      );
+  // Ambient floating golden magic motes drifting gently across the plaza & cottages
+  const magicMoteCount = quality === 'low' ? 24 : quality === 'balanced' ? 56 : 90;
+  const magicMoteBase = useMemo(() => {
+    const arr = new Float32Array(magicMoteCount * 3);
+    for (let i = 0; i < magicMoteCount; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 3 + Math.random() * 26;
+      arr[i * 3] = Math.cos(a) * r;
+      arr[i * 3 + 1] = 0.6 + Math.random() * 6.5;
+      arr[i * 3 + 2] = Math.sin(a) * r;
     }
-    pos.needsUpdate = true;
+    return arr;
+  }, [magicMoteCount]);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    if (firefliesRef.current) {
+      const pos = firefliesRef.current.geometry.attributes.position;
+      for (let i = 0; i < fireflyCount; i++) {
+        const bx = fireflyBase[i * 3];
+        const by = fireflyBase[i * 3 + 1];
+        const bz = fireflyBase[i * 3 + 2];
+        pos.setXYZ(
+          i,
+          bx + Math.sin(t * 0.8 + i) * 0.85,
+          by + Math.sin(t * 1.4 + i * 1.7) * 0.45,
+          bz + Math.cos(t * 0.7 + i * 0.9) * 0.85
+        );
+      }
+      pos.needsUpdate = true;
+    }
+
+    if (magicMotesRef.current) {
+      const pos = magicMotesRef.current.geometry.attributes.position;
+      for (let i = 0; i < magicMoteCount; i++) {
+        const bx = magicMoteBase[i * 3];
+        const by = magicMoteBase[i * 3 + 1];
+        const bz = magicMoteBase[i * 3 + 2];
+        pos.setXYZ(
+          i,
+          bx + Math.cos(t * 0.45 + i * 0.7) * 0.6,
+          by + Math.sin(t * 0.9 + i * 1.3) * 0.55,
+          bz + Math.sin(t * 0.5 + i * 0.9) * 0.6
+        );
+      }
+      pos.needsUpdate = true;
+    }
   });
 
   return (
     <group>
-      {/* Instanced Trunks */}
       <instancedMesh ref={trunkRef} args={[null, null, trees.length]} castShadow>
         <cylinderGeometry args={[0.22, 0.34, 2.0, 7]} />
         <meshStandardMaterial color="#422E23" roughness={0.95} />
       </instancedMesh>
 
-      {/* Instanced Lower Pine Tier */}
       <instancedMesh ref={tier1Ref} args={[null, null, trees.length]} castShadow receiveShadow>
         <coneGeometry args={[1.95, 2.4, 8]} />
         <meshStandardMaterial color="#27473E" roughness={0.88} />
       </instancedMesh>
 
-      {/* Instanced Middle Pine Tier */}
       <instancedMesh ref={tier2Ref} args={[null, null, trees.length]} castShadow>
         <coneGeometry args={[1.5, 2.2, 8]} />
         <meshStandardMaterial color="#345A4F" roughness={0.88} />
       </instancedMesh>
 
-      {/* Instanced Snow-Frosted Crown Tier */}
       <instancedMesh ref={tier3Ref} args={[null, null, trees.length]}>
         <coneGeometry args={[1.02, 1.85, 8]} />
         <meshStandardMaterial color="#DCE8F4" roughness={0.92} />
@@ -188,6 +220,43 @@ export default function PineForest({ quality = 'high' }) {
         </group>
       ))}
 
+      {/* Glowing Crystal Plants */}
+      {crystalPlants.map((cp, idx) => (
+        <group key={idx} position={cp.pos} scale={cp.scale}>
+          <mesh position={[0, 0.52, 0]} rotation={[0.08, idx, 0.08]}>
+            <coneGeometry args={[0.18, 1.05, 5]} />
+            <meshStandardMaterial
+              color={cp.color}
+              emissive={cp.color}
+              emissiveIntensity={1.45}
+              roughness={0.2}
+              metalness={0.15}
+              toneMapped={false}
+            />
+          </mesh>
+          <mesh position={[0.2, 0.35, 0.12]} rotation={[-0.2, 0.4, -0.45]}>
+            <coneGeometry args={[0.12, 0.72, 5]} />
+            <meshStandardMaterial
+              color={cp.color}
+              emissive={cp.color}
+              emissiveIntensity={1.35}
+              roughness={0.2}
+              toneMapped={false}
+            />
+          </mesh>
+          <mesh position={[-0.18, 0.3, -0.1]} rotation={[0.22, -0.3, 0.42]}>
+            <coneGeometry args={[0.11, 0.62, 5]} />
+            <meshStandardMaterial
+              color={cp.color}
+              emissive={cp.color}
+              emissiveIntensity={1.35}
+              roughness={0.2}
+              toneMapped={false}
+            />
+          </mesh>
+        </group>
+      ))}
+
       {/* Enchanted Forest Floating Fireflies */}
       <points ref={firefliesRef} key={`fireflies-${fireflyCount}`}>
         <bufferGeometry>
@@ -205,6 +274,28 @@ export default function PineForest({ quality = 'high' }) {
           opacity={0.9}
           sizeAttenuation
           depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </points>
+
+      {/* Village & Forest Floating Golden Magic Motes */}
+      <points ref={magicMotesRef} key={`magic-motes-${magicMoteCount}`}>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            count={magicMoteCount}
+            array={magicMoteBase.slice()}
+            itemSize={3}
+          />
+        </bufferGeometry>
+        <pointsMaterial
+          size={0.22}
+          color="#F7DFA4"
+          transparent
+          opacity={0.72}
+          sizeAttenuation
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
         />
       </points>
     </group>

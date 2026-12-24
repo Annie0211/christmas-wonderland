@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -6,11 +6,32 @@ import * as THREE from 'three';
  * Giant Starlight Christmas Tree — Hero Centerpiece at (0, 0, 0)
  * Layered snow-frosted evergreen boughs, spiraling fairy lights, ornaments,
  * radiant spinning star topper with soft glow sprite, and stacked presents.
+ *
+ * Optional props (used by Starlight Sanctum / Christmas Surprise):
+ * - position, scale: placement overrides
+ * - lightProgressRef: ref holding 0..1 to animate lights turning on bottom-to-top
+ * - showPlanter, showPresents, showLight: toggle village-specific base details
+ * - quality: 'low' | 'balanced' | 'high'
  */
-export default function GiantChristmasTree() {
+export default function GiantChristmasTree({
+  position = [0, 0, 0],
+  scale = 1,
+  lightProgressRef = null,
+  showPlanter = true,
+  showPresents = true,
+  showLight = true,
+  quality = 'high',
+}) {
   const starRef = useRef();
+  const starMainMatRef = useRef();
+  const starInnerMatRef = useRef();
+  const starGlowMatRef = useRef();
+  const treeLightRef = useRef();
   const lightsMeshRef = useRef();
   const dummy = useMemo(() => new THREE.Object3D(), []);
+  const litColor = useMemo(() => new THREE.Color('#FFE08A'), []);
+  const offColor = useMemo(() => new THREE.Color('#28334A'), []);
+  const tempColor = useMemo(() => new THREE.Color(), []);
 
   const glowTexture = useMemo(() => {
     const size = 128;
@@ -29,6 +50,28 @@ export default function GiantChristmasTree() {
     return tex;
   }, []);
 
+  // Spiraling golden garland geometry wrapping the evergreen silhouette
+  const garlandGeo = useMemo(() => {
+    const points = [];
+    const steps = 64;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const y = 1.65 + t * 10.1;
+      const r = (1 - t) * 4.02 + 0.36;
+      const angle = t * Math.PI * 10;
+      points.push(new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r));
+    }
+    const curve = new THREE.CatmullRomCurve3(points);
+    return new THREE.TubeGeometry(curve, 72, 0.055, 6, false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      glowTexture.dispose();
+      garlandGeo.dispose();
+    };
+  }, [glowTexture, garlandGeo]);
+
   const tiers = useMemo(
     () => [
       { y: 2.7, radius: 4.2, height: 3.1 },
@@ -44,7 +87,7 @@ export default function GiantChristmasTree() {
   // Spiraling golden fairy lights around the tree silhouette
   const fairyLights = useMemo(() => {
     const pts = [];
-    const count = 90;
+    const count = quality === 'low' ? 60 : 90;
     for (let i = 0; i < count; i++) {
       const t = i / (count - 1);
       const y = 1.65 + t * 10.3;
@@ -55,10 +98,11 @@ export default function GiantChristmasTree() {
         y,
         z: Math.sin(angle) * r,
         phase: i * 0.45,
+        normH: t,
       });
     }
     return pts;
-  }, []);
+  }, [quality]);
 
   // Festive ornaments around each tier
   const ornaments = useMemo(() => {
@@ -93,35 +137,84 @@ export default function GiantChristmasTree() {
     []
   );
 
+  useLayoutEffect(() => {
+    if (!lightProgressRef || !lightsMeshRef.current) return;
+    fairyLights.forEach((pt, idx) => {
+      dummy.position.set(pt.x, pt.y, pt.z);
+      dummy.scale.setScalar(0.5);
+      dummy.updateMatrix();
+      lightsMeshRef.current.setMatrixAt(idx, dummy.matrix);
+      lightsMeshRef.current.setColorAt(idx, offColor);
+    });
+    lightsMeshRef.current.instanceMatrix.needsUpdate = true;
+    if (lightsMeshRef.current.instanceColor) {
+      lightsMeshRef.current.instanceColor.needsUpdate = true;
+    }
+  }, [lightProgressRef, fairyLights, dummy, offColor]);
+
   useFrame((state) => {
     const t = state.clock.elapsedTime;
+    const progress = lightProgressRef ? THREE.MathUtils.clamp(lightProgressRef.current, 0, 1) : 1;
+
     if (starRef.current) {
       starRef.current.rotation.y = t * 0.65;
       starRef.current.position.y = 12.7 + Math.sin(t * 2.2) * 0.08;
     }
+
+    const starLit = THREE.MathUtils.smoothstep(progress, 0.72, 1.0);
+    if (starMainMatRef.current) {
+      starMainMatRef.current.emissiveIntensity = 0.08 + starLit * (3.12 + 0.35 * Math.sin(t * 2.8));
+    }
+    if (starInnerMatRef.current) {
+      starInnerMatRef.current.emissiveIntensity = 0.05 + starLit * 2.35;
+    }
+    if (starGlowMatRef.current) {
+      starGlowMatRef.current.opacity = starLit * 0.78;
+    }
+    if (treeLightRef.current) {
+      treeLightRef.current.intensity = progress * 48;
+    }
+
     if (lightsMeshRef.current) {
       fairyLights.forEach((pt, idx) => {
-        const pulse = 0.78 + 0.32 * Math.sin(t * 3.1 + pt.phase);
+        const bulbLit = lightProgressRef
+          ? THREE.MathUtils.smoothstep(progress, Math.max(0, pt.normH * 0.82 - 0.04), pt.normH * 0.82 + 0.14)
+          : 1;
+        const pulse = (0.78 + 0.32 * Math.sin(t * 3.1 + pt.phase)) * (0.48 + 0.58 * bulbLit);
         dummy.position.set(pt.x, pt.y, pt.z);
         dummy.scale.setScalar(pulse);
         dummy.updateMatrix();
         lightsMeshRef.current.setMatrixAt(idx, dummy.matrix);
+        if (lightProgressRef) {
+          tempColor.lerpColors(offColor, litColor, bulbLit);
+          if (bulbLit > 0.05) {
+            tempColor.multiplyScalar(1 + bulbLit * 1.45);
+          }
+          lightsMeshRef.current.setColorAt(idx, tempColor);
+        }
       });
       lightsMeshRef.current.instanceMatrix.needsUpdate = true;
+      if (lightProgressRef && lightsMeshRef.current.instanceColor) {
+        lightsMeshRef.current.instanceColor.needsUpdate = true;
+      }
     }
   });
 
   return (
-    <group position={[0, 0, 0]}>
+    <group position={position} scale={scale}>
       {/* Decorative Stone Planter Ring */}
-      <mesh position={[0, 0.38, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[3.85, 4.1, 0.75, 24]} />
-        <meshStandardMaterial color="#38496B" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 0.78, 0]}>
-        <cylinderGeometry args={[3.94, 3.94, 0.14, 24]} />
-        <meshStandardMaterial color="#EAF1FA" roughness={0.9} />
-      </mesh>
+      {showPlanter && (
+        <>
+          <mesh position={[0, 0.38, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[3.85, 4.1, 0.75, 24]} />
+            <meshStandardMaterial color="#38496B" roughness={0.85} />
+          </mesh>
+          <mesh position={[0, 0.78, 0]}>
+            <cylinderGeometry args={[3.94, 3.94, 0.14, 24]} />
+            <meshStandardMaterial color="#EAF1FA" roughness={0.9} />
+          </mesh>
+        </>
+      )}
 
       {/* Tree Trunk */}
       <mesh position={[0, 1.4, 0]} castShadow>
@@ -153,36 +246,53 @@ export default function GiantChristmasTree() {
       {/* Instanced Spiraling Fairy Lights */}
       <instancedMesh
         ref={lightsMeshRef}
+        key={`tree-lights-${fairyLights.length}-${Boolean(lightProgressRef)}`}
         args={[null, null, fairyLights.length]}
       >
-        <sphereGeometry args={[0.1, 8, 8]} />
-        <meshStandardMaterial
-          color="#FFF3C8"
-          emissive="#FFCE73"
-          emissiveIntensity={2.8}
-          toneMapped={false}
-        />
+        <sphereGeometry args={[lightProgressRef ? 0.125 : 0.1, 8, 8]} />
+        {lightProgressRef ? (
+          <meshBasicMaterial toneMapped={false} />
+        ) : (
+          <meshStandardMaterial
+            color="#FFF3C8"
+            emissive="#FFCE73"
+            emissiveIntensity={2.8}
+            toneMapped={false}
+          />
+        )}
       </instancedMesh>
 
       {/* Festive Ornaments */}
       {ornaments.map((orn, idx) => (
         <mesh key={idx} position={orn.pos}>
-          <sphereGeometry args={[orn.scale, 10, 10]} />
+          <sphereGeometry args={[orn.scale, 12, 12]} />
           <meshStandardMaterial
             color={orn.color}
-            roughness={0.22}
-            metalness={0.72}
+            roughness={0.16}
+            metalness={0.78}
             emissive={orn.color}
-            emissiveIntensity={0.28}
+            emissiveIntensity={0.32}
           />
         </mesh>
       ))}
+
+      {/* Golden Tinsel Garland Ribbon */}
+      <mesh geometry={garlandGeo}>
+        <meshStandardMaterial
+          color="#FFE394"
+          emissive="#D9A84E"
+          emissiveIntensity={0.38}
+          metalness={0.82}
+          roughness={0.22}
+        />
+      </mesh>
 
       {/* Radiant Spinning Star Topper */}
       <group ref={starRef} position={[0, 12.7, 0]}>
         <mesh>
           <octahedronGeometry args={[0.78, 0]} />
           <meshStandardMaterial
+            ref={starMainMatRef}
             color="#FFF7DC"
             emissive="#FFD97D"
             emissiveIntensity={3.2}
@@ -192,6 +302,7 @@ export default function GiantChristmasTree() {
         <mesh rotation={[0, Math.PI / 4, Math.PI / 4]}>
           <octahedronGeometry args={[0.62, 0]} />
           <meshStandardMaterial
+            ref={starInnerMatRef}
             color="#FFF7DC"
             emissive="#F4DCA4"
             emissiveIntensity={2.4}
@@ -201,6 +312,7 @@ export default function GiantChristmasTree() {
         {/* Soft additive radial glow sprite */}
         <sprite scale={[4.4, 4.4, 1]}>
           <spriteMaterial
+            ref={starGlowMatRef}
             map={glowTexture}
             color="#FFE6A3"
             transparent
@@ -212,31 +324,35 @@ export default function GiantChristmasTree() {
       </group>
 
       {/* Warm Plaza Tree Light */}
-      <pointLight
-        position={[0, 6.2, 0]}
-        color="#FFCA7A"
-        intensity={48}
-        distance={30}
-        decay={1.8}
-      />
+      {showLight && (
+        <pointLight
+          ref={treeLightRef}
+          position={[0, 6.2, 0]}
+          color="#FFCA7A"
+          intensity={48}
+          distance={30}
+          decay={1.8}
+        />
+      )}
 
       {/* Wrapped Presents Around the Base */}
-      {presents.map((gift, idx) => (
-        <group key={idx} position={gift.pos} rotation={[0, gift.rot, 0]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={gift.size} />
-            <meshStandardMaterial color={gift.color} roughness={0.55} />
-          </mesh>
-          <mesh>
-            <boxGeometry args={[gift.size[0] + 0.04, gift.size[1] + 0.04, 0.16]} />
-            <meshStandardMaterial color={gift.ribbon} roughness={0.35} metalness={0.35} />
-          </mesh>
-          <mesh>
-            <boxGeometry args={[0.16, gift.size[1] + 0.04, gift.size[2] + 0.04]} />
-            <meshStandardMaterial color={gift.ribbon} roughness={0.35} metalness={0.35} />
-          </mesh>
-        </group>
-      ))}
+      {showPresents &&
+        presents.map((gift, idx) => (
+          <group key={idx} position={gift.pos} rotation={[0, gift.rot, 0]}>
+            <mesh castShadow receiveShadow>
+              <boxGeometry args={gift.size} />
+              <meshStandardMaterial color={gift.color} roughness={0.55} />
+            </mesh>
+            <mesh>
+              <boxGeometry args={[gift.size[0] + 0.04, gift.size[1] + 0.04, 0.16]} />
+              <meshStandardMaterial color={gift.ribbon} roughness={0.35} metalness={0.35} />
+            </mesh>
+            <mesh>
+              <boxGeometry args={[0.16, gift.size[1] + 0.04, gift.size[2] + 0.04]} />
+              <meshStandardMaterial color={gift.ribbon} roughness={0.35} metalness={0.35} />
+            </mesh>
+          </group>
+        ))}
     </group>
   );
 }

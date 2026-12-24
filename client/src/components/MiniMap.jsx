@@ -1,6 +1,7 @@
 import React from 'react';
 import { Map, EyeOff } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
+import { useTranslation } from '../i18n/translations';
 import { COLLECTIBLES, HIDDEN_DOOR, LOCATIONS } from '../data/worldData';
 
 const WORLD_SPAN = 42; // Maps [-42, +42] onto [0, 154]
@@ -17,6 +18,7 @@ export default function MiniMap() {
   const discoveredLocations = useGameStore((s) => s.discoveredLocations);
   const collectedItems = useGameStore((s) => s.collectedItems);
   const secretDoorUnlocked = useGameStore((s) => s.secretDoorUnlocked);
+  const { t } = useTranslation();
 
   if (!showMiniMap) return null;
 
@@ -30,13 +32,13 @@ export default function MiniMap() {
       <div className="minimap-header">
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
           <Map size={12} />
-          <span>Village Map</span>
+          <span>{t('hud.mapTitle')}</span>
         </span>
         <button
           type="button"
           onClick={toggleMiniMap}
-          aria-label="Hide mini-map"
-          title="Hide Map (M)"
+          aria-label={t('hud.hideMap')}
+          title={t('hud.hideMap')}
           style={{ color: 'rgba(243,232,210,0.7)', display: 'grid', placeItems: 'center' }}
         >
           <EyeOff size={12} />
@@ -151,9 +153,9 @@ export default function MiniMap() {
       </div>
 
       <div className="minimap-legend">
-        <span>● Landmark</span>
-        <span style={{ color: '#FFE99E' }}>● Relic</span>
-        <span style={{ color: '#C98CFF' }}>◆ Door</span>
+        <span>{t('hud.legendLandmark')}</span>
+        <span style={{ color: '#FFE99E' }}>{t('hud.legendRelic')}</span>
+        <span style={{ color: '#C98CFF' }}>{t('hud.legendDoor')}</span>
       </div>
     </aside>
   );

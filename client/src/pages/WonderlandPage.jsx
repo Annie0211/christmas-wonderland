@@ -5,10 +5,15 @@ import { useGameStore } from '../store/useGameStore';
 import LoadingScreen from '../components/LoadingScreen';
 import HUD from '../components/HUD';
 import LocationModal from '../components/LocationModal';
+import NPCDialogue from '../components/NPCDialogue';
 import JournalModal from '../components/JournalModal';
 import SettingsModal from '../components/SettingsModal';
 import SecretDoorModal from '../components/SecretDoorModal';
+import WishModal from '../components/WishModal';
+import StarlightMiniGameModal from '../components/StarlightMiniGameModal';
+import MagicalSnowmanModal from '../components/MagicalSnowmanModal';
 import NotificationToast from '../components/NotificationToast';
+import MusicManager from '../components/MusicManager';
 import WonderlandScene from '../world3d/WonderlandScene';
 import '../styles/hud.css';
 import '../styles/modals.css';
@@ -93,10 +98,15 @@ export default function WonderlandPage() {
 
       <HUD />
       <LocationModal />
+      <NPCDialogue />
       <JournalModal />
       <SettingsModal />
       <SecretDoorModal />
+      <WishModal />
+      <StarlightMiniGameModal />
+      <MagicalSnowmanModal />
       <NotificationToast />
+      <MusicManager />
     </div>
   );
 }

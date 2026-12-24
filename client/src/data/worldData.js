@@ -146,6 +146,18 @@ export const EXPLORATION_TASKS = [
     description: 'Use the Golden Key on the hidden stone doorway north of the plaza.',
     check: (state) => state.secretDoorUnlocked,
   },
+  {
+    id: 'task_wish_tree',
+    title: 'Complete the Christmas Tree Puzzle',
+    description: 'Assemble the Christmas Tree Puzzle to unlock writing and hanging Christmas letters on the Giant Tree.',
+    check: (state) => state.miniGameCompleted || state.wishTreeUnlocked,
+  },
+  {
+    id: 'task_secret_area',
+    title: 'Enter the Secret Christmas Valley',
+    description: 'Walk through the unlocked Starlight Door into the aurora-lit sanctuary.',
+    check: (state) => state.secretAreaDiscovered,
+  },
 ];
 
 /**
@@ -178,3 +190,45 @@ export const WORLD_COLLIDERS = [
   { id: 'door_pillar_r', type: 'circle', x: 11.7, z: -28.8, r: 1.0 },
   { id: 'door_back_wall', type: 'box', x: 9.5, z: -31.2, hx: 3.2, hz: 1.0 },
 ];
+
+/**
+ * Interactive Snow-Covered Benches (used for rendering + player sitting).
+ * Facing direction is +Z in bench local space, so rotY rotates the bench's front.
+ */
+export const BENCHES = [
+  { id: 'bench_plaza_sw', name: 'Plaza Southwest Bench', pos: [-7.2, 0, 5.2], rot: -Math.PI * 0.32 },
+  { id: 'bench_plaza_se', name: 'Plaza Southeast Bench', pos: [7.2, 0, 5.2], rot: Math.PI * 0.32 },
+  { id: 'bench_plaza_nw', name: 'Plaza Northwest Bench', pos: [-7.2, 0, -5.2], rot: -Math.PI * 0.68 },
+  { id: 'bench_plaza_ne', name: 'Plaza Northeast Bench', pos: [7.2, 0, -5.2], rot: Math.PI * 0.68 },
+  { id: 'bench_gazebo', name: 'Starlight Gazebo Bench', pos: [-4.2, 0, 21.8], rot: -Math.PI * 0.2 },
+  { id: 'bench_pond', name: 'Wishing Pond Bench', pos: [20.4, 0, -16.8], rot: Math.PI * 0.42 },
+];
+
+/**
+ * 24 well-spaced 3D hanging positions on the Giant Christmas Tree (0,0,0)
+ * arranged across 4 bough tiers so hanging letters never overlap excessively.
+ */
+export const TREE_HANG_SLOTS = (() => {
+  const tiers = [
+    { y: 2.35, r: 3.92, count: 8, offset: 0.2 },
+    { y: 3.85, r: 3.28, count: 7, offset: 0.55 },
+    { y: 5.35, r: 2.62, count: 5, offset: 0.15 },
+    { y: 6.85, r: 1.96, count: 4, offset: 0.48 },
+  ];
+  const slots = [];
+  tiers.forEach((tier, tIdx) => {
+    for (let i = 0; i < tier.count; i++) {
+      const angle = (i / tier.count) * Math.PI * 2 + tier.offset;
+      slots.push({
+        id: `tree_slot_${tIdx}_${i}`,
+        tier: tIdx + 1,
+        position: [
+          Number((Math.cos(angle) * tier.r).toFixed(3)),
+          tier.y,
+          Number((Math.sin(angle) * tier.r).toFixed(3)),
+        ],
+      });
+    }
+  });
+  return slots;
+})();

@@ -9,9 +9,18 @@ const STORAGE_KEY = 'christmas_wonderland_progress_v1';
 const SETTINGS_KEY = 'christmas_wonderland_settings_v1';
 
 export const DEFAULT_PROGRESS = {
+  selectedCharacter: 'male', // 'male' -> /models/me1.vrm | 'female' -> /models/Me.vrm
   discoveredLocations: [],
   collectedItems: [],
   secretDoorUnlocked: false,
+  secretAreaDiscovered: false,
+  wishTreeUnlocked: false,
+  miniGameCompleted: false,
+  wishes: [],
+  savedDraftLetter: null,
+  magicalSnowmanAppeared: false,
+  magicalSnowmanDialogueSeen: false,
+  magicalSnowmanPos: null,
   hasEnteredWorld: false,
   lastUpdated: null,
 };
@@ -23,6 +32,7 @@ export const DEFAULT_SETTINGS = {
   cameraSensitivity: 1.0,
   pointerLockEnabled: false,
   showMiniMap: true,
+  language: 'en', // 'en' | 'vi'
 };
 
 export const progressService = {
@@ -40,6 +50,7 @@ export const progressService = {
         collectedItems: Array.isArray(parsed.collectedItems)
           ? parsed.collectedItems
           : [],
+        wishes: Array.isArray(parsed.wishes) ? parsed.wishes : [],
       };
     } catch (err) {
       console.warn('[ProgressService] Failed to read localStorage:', err);

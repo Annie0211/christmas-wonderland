@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Settings, Volume2, VolumeX, RotateCcw } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
+import { useTranslation } from '../i18n/translations';
 
 export default function SettingsModal() {
   const show = useGameStore((s) => s.showSettingsModal);
@@ -17,6 +18,7 @@ export default function SettingsModal() {
   const pointerLockEnabled = useGameStore((s) => s.pointerLockEnabled);
   const setPointerLockEnabled = useGameStore((s) => s.setPointerLockEnabled);
   const resetAllProgress = useGameStore((s) => s.resetAllProgress);
+  const { t, language, setLanguage } = useTranslation();
 
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -38,28 +40,52 @@ export default function SettingsModal() {
           <div>
             <div className="modal-eyebrow">
               <Settings size={13} />
-              <span>Preferences &amp; Performance</span>
+              <span>{t('settings.eyebrow')}</span>
             </div>
             <h2 id="settings-modal-title" className="modal-title">
-              Wonderland Settings
+              {t('settings.title')}
             </h2>
           </div>
           <button
             type="button"
             className="modal-close-btn"
             onClick={close}
-            aria-label="Close Settings"
+            aria-label={t('common.close')}
           >
             <X size={18} />
           </button>
         </header>
 
         <div className="settings-group">
+          {/* Language Switcher */}
+          <div className="setting-row">
+            <div>
+              <div className="setting-label">{t('settings.languageLabel')}</div>
+              <div className="setting-sub">{t('settings.languageSub')}</div>
+            </div>
+            <div className="segmented-control" role="group" aria-label={t('settings.languageLabel')}>
+              <button
+                type="button"
+                className={`segmented-btn ${language === 'en' ? 'active' : ''}`}
+                onClick={() => setLanguage('en')}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                className={`segmented-btn ${language === 'vi' ? 'active' : ''}`}
+                onClick={() => setLanguage('vi')}
+              >
+                Tiếng Việt
+              </button>
+            </div>
+          </div>
+
           {/* Audio Toggle */}
           <div className="setting-row">
             <div>
-              <div className="setting-label">Winter Music-Box Audio</div>
-              <div className="setting-sub">Ambient fairytale melody &amp; discovery chimes</div>
+              <div className="setting-label">{t('settings.audioLabel')}</div>
+              <div className="setting-sub">{t('settings.audioSub')}</div>
             </div>
             <button
               type="button"
@@ -68,14 +94,14 @@ export default function SettingsModal() {
               style={{ padding: '7px 14px' }}
             >
               {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-              <span>{soundEnabled ? 'Enabled' : 'Muted'}</span>
+              <span>{soundEnabled ? t('settings.enabled') : t('settings.muted')}</span>
             </button>
           </div>
 
           {/* Volume Slider */}
           <div className="setting-row">
             <div>
-              <div className="setting-label">Master Volume</div>
+              <div className="setting-label">{t('settings.volumeLabel')}</div>
               <div className="setting-sub">{Math.round(volume * 100)}%</div>
             </div>
             <input
@@ -86,23 +112,21 @@ export default function SettingsModal() {
               value={volume}
               onChange={(e) => setVolume(parseFloat(e.target.value))}
               className="range-slider"
-              aria-label="Master Volume"
+              aria-label={t('settings.volumeLabel')}
             />
           </div>
 
-          {/* Graphics Quality Preset (supports weaker devices!) */}
+          {/* Graphics Quality Preset */}
           <div className="setting-row">
             <div>
-              <div className="setting-label">3D Graphics Quality</div>
-              <div className="setting-sub">
-                Choose Lite for smoother performance on weaker devices
-              </div>
+              <div className="setting-label">{t('settings.qualityLabel')}</div>
+              <div className="setting-sub">{t('settings.qualitySub')}</div>
             </div>
-            <div className="segmented-control" role="group" aria-label="Graphics Quality">
+            <div className="segmented-control" role="group" aria-label={t('settings.qualityLabel')}>
               {[
-                { id: 'low', label: 'Lite' },
-                { id: 'balanced', label: 'Balanced' },
-                { id: 'high', label: 'High' },
+                { id: 'low', label: t('settings.qualityLite') },
+                { id: 'balanced', label: t('settings.qualityBalanced') },
+                { id: 'high', label: t('settings.qualityHigh') },
               ].map((opt) => (
                 <button
                   key={opt.id}
@@ -119,7 +143,7 @@ export default function SettingsModal() {
           {/* Camera Sensitivity */}
           <div className="setting-row">
             <div>
-              <div className="setting-label">Mouse Camera Sensitivity</div>
+              <div className="setting-label">{t('settings.sensitivityLabel')}</div>
               <div className="setting-sub">{cameraSensitivity.toFixed(1)}x</div>
             </div>
             <input
@@ -130,17 +154,15 @@ export default function SettingsModal() {
               value={cameraSensitivity}
               onChange={(e) => setCameraSensitivity(parseFloat(e.target.value))}
               className="range-slider"
-              aria-label="Camera Sensitivity"
+              aria-label={t('settings.sensitivityLabel')}
             />
           </div>
 
           {/* Pointer Lock Mode */}
           <div className="setting-row">
             <div>
-              <div className="setting-label">Camera Control Mode</div>
-              <div className="setting-sub">
-                Drag to orbit (default) or click canvas for pointer-lock look
-              </div>
+              <div className="setting-label">{t('settings.cameraModeLabel')}</div>
+              <div className="setting-sub">{t('settings.cameraModeSub')}</div>
             </div>
             <div className="segmented-control">
               <button
@@ -148,14 +170,14 @@ export default function SettingsModal() {
                 className={`segmented-btn ${!pointerLockEnabled ? 'active' : ''}`}
                 onClick={() => setPointerLockEnabled(false)}
               >
-                Drag
+                {t('settings.dragMode')}
               </button>
               <button
                 type="button"
                 className={`segmented-btn ${pointerLockEnabled ? 'active' : ''}`}
                 onClick={() => setPointerLockEnabled(true)}
               >
-                Pointer Lock
+                {t('settings.pointerLockMode')}
               </button>
             </div>
           </div>
@@ -163,8 +185,8 @@ export default function SettingsModal() {
           {/* Reset Saved Exploration Progress */}
           <div className="setting-row">
             <div>
-              <div className="setting-label">Exploration Save Data</div>
-              <div className="setting-sub">Clear localStorage discoveries &amp; collected relics</div>
+              <div className="setting-label">{t('settings.resetLabel')}</div>
+              <div className="setting-sub">{t('settings.resetSub')}</div>
             </div>
             {!confirmReset ? (
               <button
@@ -173,7 +195,7 @@ export default function SettingsModal() {
                 onClick={() => setConfirmReset(true)}
               >
                 <RotateCcw size={14} />
-                <span>Reset Progress</span>
+                <span>{t('settings.resetBtn')}</span>
               </button>
             ) : (
               <div style={{ display: 'flex', gap: 8 }}>
@@ -185,14 +207,14 @@ export default function SettingsModal() {
                     setConfirmReset(false);
                   }}
                 >
-                  Confirm
+                  {t('common.confirm')}
                 </button>
                 <button
                   type="button"
                   className="btn-ghost"
                   onClick={() => setConfirmReset(false)}
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
               </div>
             )}
@@ -201,7 +223,7 @@ export default function SettingsModal() {
 
         <footer className="modal-footer">
           <button type="button" className="btn-gold" onClick={close}>
-            Done
+            {t('common.done')}
           </button>
         </footer>
       </div>

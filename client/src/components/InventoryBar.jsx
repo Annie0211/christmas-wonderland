@@ -2,6 +2,7 @@ import React from 'react';
 import { KeyRound, Sparkles, Bell } from 'lucide-react';
 import { COLLECTIBLES } from '../data/worldData';
 import { useGameStore } from '../store/useGameStore';
+import { useTranslation } from '../i18n/translations';
 
 const ICON_MAP = {
   golden_key: KeyRound,
@@ -12,6 +13,7 @@ const ICON_MAP = {
 export default function InventoryBar() {
   const collectedItems = useGameStore((s) => s.collectedItems);
   const openJournal = useGameStore((s) => s.openJournal);
+  const { t } = useTranslation();
 
   return (
     <div
@@ -21,6 +23,7 @@ export default function InventoryBar() {
       {COLLECTIBLES.map((item) => {
         const collected = collectedItems.includes(item.id);
         const Icon = ICON_MAP[item.id] || Sparkles;
+        const name = t(`collectibles.${item.id}.name`);
         return (
           <button
             key={item.id}
@@ -29,10 +32,10 @@ export default function InventoryBar() {
             onClick={() => openJournal('inventory')}
             title={
               collected
-                ? `${item.name} (Collected)`
-                : `${item.name} — Hidden Relic (Click for hint)`
+                ? t('hud.relicCollectedTooltip', { name })
+                : t('hud.relicHiddenTooltip', { name })
             }
-            aria-label={collected ? `${item.name} collected` : `${item.name} not yet collected`}
+            aria-label={collected ? t('hud.relicCollectedTooltip', { name }) : name}
           >
             <Icon size={18} />
           </button>

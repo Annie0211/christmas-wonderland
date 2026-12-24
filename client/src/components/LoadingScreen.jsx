@@ -1,7 +1,9 @@
 import React from 'react';
 import { Sparkles } from 'lucide-react';
+import { useTranslation } from '../i18n/translations';
 
 export default function LoadingScreen({ visible }) {
+  const { t } = useTranslation();
   return (
     <div
       className={`loading-screen ${visible ? '' : 'hidden'}`}
@@ -11,10 +13,8 @@ export default function LoadingScreen({ visible }) {
       <div className="loading-orb">
         <Sparkles size={24} />
       </div>
-      <div className="loading-title">Awakening Christmas Wonderland</div>
-      <p className="loading-subtitle">
-        Lighting the golden lanterns and dusting the pines with starlight snow...
-      </p>
+      <div className="loading-title">{t('loading.title')}</div>
+      <p className="loading-subtitle">{t('loading.subtitle')}</p>
     </div>
   );
 }

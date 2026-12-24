@@ -120,6 +120,42 @@ export default function Cottage({
         </mesh>
       </group>
 
+      {/* Festive Evergreen Garland & Fairy Bulbs along Front Roof Eave */}
+      <group position={[0, 0.6 + height + 0.04, halfD + 0.16]}>
+        <mesh>
+          <boxGeometry args={[width * 0.96, 0.16, 0.18]} />
+          <meshStandardMaterial color="#275245" roughness={0.86} />
+        </mesh>
+        {[-0.4, -0.24, -0.08, 0.08, 0.24, 0.4].map((frac, bIdx) => (
+          <mesh key={bIdx} position={[width * frac, -0.06, 0.1]}>
+            <sphereGeometry args={[0.065, 8, 8]} />
+            <meshStandardMaterial
+              color="#FFF3C6"
+              emissive={bIdx % 2 === 0 ? '#FFD073' : '#FF8A9E'}
+              emissiveIntensity={2.2}
+              toneMapped={false}
+            />
+          </mesh>
+        ))}
+        {/* Glistening Roof Icicles */}
+        {[-0.44, -0.3, -0.14, 0.14, 0.3, 0.44].map((frac, iIdx) => (
+          <mesh
+            key={`icicle-${iIdx}`}
+            position={[width * frac, -0.22, 0.08]}
+            rotation={[Math.PI, 0, 0]}
+          >
+            <coneGeometry args={[0.045, 0.24 + (iIdx % 2) * 0.1, 5]} />
+            <meshStandardMaterial
+              color="#D4F0FF"
+              emissive="#7EC8E3"
+              emissiveIntensity={0.35}
+              roughness={0.14}
+              metalness={0.2}
+            />
+          </mesh>
+        ))}
+      </group>
+
       {/* Front Wooden Door */}
       <group position={[0, 1.55, halfD + 0.04]}>
         <mesh>

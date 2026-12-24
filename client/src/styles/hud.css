@@ -384,3 +384,384 @@
     height: 118px;
   }
 }
+
+
+/* ==========================================================================
+   Christmas Surprise Page — Starlight Sanctum Overlay
+   ========================================================================== */
+
+.surprise-warm-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: radial-gradient(circle at 50% 48%, #FFFDF5 0%, #FFEBC4 42%, #F3CE8C 100%);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.surprise-sky-overlay {
+  position: absolute;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: min(600px, calc(100vw - 260px));
+  pointer-events: none;
+  z-index: 26;
+}
+
+.surprise-sky-overlay.is-mobile {
+  width: calc(100vw - 28px);
+}
+
+.surprise-title-wrap {
+  animation: surpriseFadeIn 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.surprise-title-wrap.reduced {
+  animation: none;
+}
+
+.surprise-merry-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3.8vw, 3.15rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.1em;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFE7A8 55%, #E3B860 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(255, 220, 128, 0.65)) drop-shadow(0 4px 16px rgba(4, 9, 24, 0.8));
+  animation: surpriseSparklePulse 3s ease-in-out infinite;
+}
+
+.surprise-title-wrap.reduced .surprise-merry-title {
+  animation: none;
+}
+
+.surprise-message-card {
+  margin-top: 14px;
+  max-width: 560px;
+  width: 100%;
+  padding: 16px 22px;
+  border-radius: 18px;
+  background: rgba(9, 16, 38, 0.68);
+  border: 1px solid rgba(244, 220, 164, 0.38);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 34px rgba(2, 6, 20, 0.52), 0 0 22px rgba(255, 214, 120, 0.14);
+  pointer-events: auto;
+  animation: surpriseMessageRise 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.surprise-message-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.surprise-message-line {
+  margin: 0;
+  font-family: var(--font-story);
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  line-height: 1.52;
+  color: rgba(255, 248, 232, 0.96);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 650ms ease, transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.surprise-message-line.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.surprise-message-line.reduced {
+  transition: none;
+}
+
+/* Accessible Gift Trigger + Hint Pill anchored to 3D gift projection */
+.surprise-gift-trigger {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  pointer-events: auto;
+  z-index: 28;
+  cursor: pointer;
+}
+
+.surprise-gift-hitbox {
+  display: block;
+  width: 92px;
+  height: 86px;
+  border-radius: 16px;
+  border: 2px solid transparent;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.surprise-gift-trigger:focus-visible {
+  outline: none;
+}
+
+.surprise-gift-trigger:focus-visible .surprise-gift-hitbox {
+  border-color: #FFE8A3;
+  box-shadow: 0 0 0 4px rgba(255, 224, 132, 0.35), 0 0 24px rgba(255, 220, 128, 0.65);
+}
+
+.surprise-gift-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(12, 20, 44, 0.84);
+  border: 1px solid rgba(255, 228, 152, 0.72);
+  color: #FFF4D2;
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 214, 120, 0.35);
+  animation: surpriseHintPulse 2s ease-in-out infinite;
+}
+
+.surprise-gift-hint.reduced {
+  animation: none;
+}
+
+.surprise-gift-trigger:hover .surprise-gift-hint {
+  background: rgba(28, 42, 82, 0.92);
+  border-color: #FFF1C2;
+}
+
+@media (max-width: 780px) {
+  .surprise-sky-overlay {
+    width: calc(100vw - 24px);
+  }
+  .surprise-merry-title {
+    font-size: clamp(1.45rem, 6.2vw, 2.2rem);
+    letter-spacing: 0.08em;
+  }
+  .surprise-message-card {
+    padding: 13px 16px;
+    margin-top: 10px;
+  }
+  .surprise-message-line {
+    font-size: 0.9rem;
+    line-height: 1.44;
+  }
+  .surprise-gift-hitbox {
+    width: 76px;
+    height: 70px;
+  }
+  .surprise-gift-hint {
+    font-size: 0.68rem;
+    padding: 5px 12px;
+  }
+}
+
+@keyframes surpriseFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes surpriseMessageRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes surpriseSparklePulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 14px rgba(255, 218, 120, 0.55)) drop-shadow(0 4px 14px rgba(4, 9, 24, 0.78));
+  }
+  50% {
+    filter: drop-shadow(0 0 26px rgba(255, 232, 158, 0.85)) drop-shadow(0 4px 16px rgba(4, 9, 24, 0.78));
+  }
+}
+
+@keyframes surpriseHintPulse {
+  0%, 100% {
+    transform: translateY(0);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 14px rgba(255, 214, 120, 0.3);
+  }
+  50% {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 26px rgba(255, 224, 138, 0.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surprise-title-wrap,
+  .surprise-merry-title,
+  .surprise-message-card,
+  .surprise-gift-hint {
+    animation: none !important;
+  }
+  .surprise-message-line {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Storybook-Style Christmas Greeting Letter (Secret World Scene B)
+   ========================================================================== */
+
+.storybook-letter-wrap {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 28px));
+  z-index: 32;
+  pointer-events: auto;
+  animation: surpriseMessageRise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.storybook-letter-card {
+  position: relative;
+  padding: 22px 26px 18px;
+  border-radius: 18px;
+  background: linear-gradient(165deg, #FDF6E3 0%, #F6E9CB 55%, #EEDAB0 100%);
+  color: #2E1F16;
+  border: 2px solid #D4A857;
+  box-shadow:
+    0 20px 46px rgba(3, 8, 22, 0.68),
+    0 0 32px rgba(255, 220, 128, 0.28),
+    inset 0 0 0 5px rgba(255, 250, 236, 0.65),
+    inset 0 0 24px rgba(182, 134, 62, 0.16);
+}
+
+.storybook-letter-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(112, 74, 38, 0.3);
+  background: rgba(255, 249, 235, 0.78);
+  color: #5C3922;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.storybook-letter-close:hover {
+  background: #FFFDF8;
+  transform: scale(1.06);
+}
+
+.storybook-wax-seal {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 35%, #D44058, #8E1B2F);
+  color: #FFE9B2;
+  box-shadow: 0 4px 10px rgba(96, 18, 32, 0.45), inset 0 1px 3px rgba(255, 210, 210, 0.45);
+}
+
+.storybook-letter-eyebrow {
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8A5D28;
+  margin-bottom: 4px;
+}
+
+.storybook-letter-heading {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.18rem, 2.2vw, 1.52rem);
+  color: #6E1C2B;
+  line-height: 1.25;
+}
+
+.storybook-letter-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px auto 12px;
+  max-width: 240px;
+}
+
+.storybook-letter-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(164, 114, 52, 0.55), transparent);
+}
+
+.storybook-letter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--font-story, Georgia, serif);
+  font-size: clamp(0.92rem, 1.4vw, 1.04rem);
+  line-height: 1.52;
+  color: #38251A;
+  text-align: center;
+}
+
+.storybook-letter-body p {
+  margin: 0;
+}
+
+.storybook-letter-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(142, 96, 44, 0.34);
+}
+
+.storybook-letter-signature {
+  font-family: var(--font-story, Georgia, serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: #6E3A26;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .storybook-letter-wrap {
+    bottom: 14px;
+  }
+  .storybook-letter-card {
+    padding: 16px 16px 14px;
+  }
+  .storybook-letter-footer {
+    justify-content: center;
+  }
+}

@@ -8,8 +8,10 @@ import {
   VolumeX,
   Settings,
   Sparkles,
+  Globe,
 } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
+import { useTranslation } from '../i18n/translations';
 import InventoryBar from './InventoryBar';
 import InteractionPrompt from './InteractionPrompt';
 import MiniMap from './MiniMap';
@@ -26,8 +28,8 @@ export default function HUD() {
   const discoveredLocations = useGameStore((s) => s.discoveredLocations);
   const secretDoorUnlocked = useGameStore((s) => s.secretDoorUnlocked);
   const getExplorationPercent = useGameStore((s) => s.getExplorationPercent);
+  const { t, language, toggleLanguage } = useTranslation();
 
-  // Trigger re-computation cleanly when progress changes
   const progressPct = getExplorationPercent();
   void discoveredLocations;
   void secretDoorUnlocked;
@@ -41,13 +43,13 @@ export default function HUD() {
             type="button"
             className="hud-pill"
             onClick={returnToWelcome}
-            aria-label="Return to Main Menu"
+            aria-label={t('hud.menu')}
           >
             <Home size={15} />
-            <span>Menu</span>
+            <span>{t('hud.menu')}</span>
           </button>
 
-          <div className="hud-progress-chip" title="Overall Wonderland Exploration Progress">
+          <div className="hud-progress-chip" title={t('hud.progressTitle')}>
             <Sparkles size={14} />
             <span>{progressPct}%</span>
             <div className="hud-progress-bar">
@@ -61,28 +63,39 @@ export default function HUD() {
             type="button"
             className="hud-pill"
             onClick={() => openJournal('inventory')}
-            title="Inventory (I)"
+            title={t('hud.inventory', { count: collectedItems.length })}
           >
             <Backpack size={15} />
-            <span>Inventory ({collectedItems.length}/3)</span>
+            <span>{t('hud.inventory', { count: collectedItems.length })}</span>
           </button>
 
           <button
             type="button"
             className="hud-pill"
             onClick={() => openJournal('journal')}
-            title="Discovery Journal (J)"
+            title={`${t('hud.journal')} (J)`}
           >
             <BookOpen size={15} />
-            <span>Journal</span>
+            <span>{t('hud.journal')}</span>
+          </button>
+
+          <button
+            type="button"
+            className="hud-pill"
+            onClick={toggleLanguage}
+            title={t('settings.languageLabel')}
+            aria-label="Toggle Language"
+          >
+            <Globe size={15} />
+            <span>{language === 'en' ? 'EN / VI' : 'VI / EN'}</span>
           </button>
 
           <button
             type="button"
             className={`hud-pill hud-pill-icon ${showMiniMap ? 'active' : ''}`}
             onClick={toggleMiniMap}
-            title="Toggle Mini-Map (M)"
-            aria-label="Toggle Mini-Map"
+            title={t('hud.toggleMap')}
+            aria-label={t('hud.toggleMap')}
           >
             <Map size={16} />
           </button>
@@ -91,8 +104,8 @@ export default function HUD() {
             type="button"
             className={`hud-pill hud-pill-icon ${soundEnabled ? 'active' : ''}`}
             onClick={toggleSound}
-            title={soundEnabled ? 'Mute Audio' : 'Enable Audio'}
-            aria-label={soundEnabled ? 'Mute Audio' : 'Enable Audio'}
+            title={soundEnabled ? t('common.soundOff') : t('common.soundOn')}
+            aria-label={soundEnabled ? t('common.soundOff') : t('common.soundOn')}
           >
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
           </button>
@@ -101,8 +114,8 @@ export default function HUD() {
             type="button"
             className="hud-pill hud-pill-icon"
             onClick={toggleSettings}
-            title="Settings"
-            aria-label="Open Settings"
+            title={t('hud.settings')}
+            aria-label={t('hud.settings')}
           >
             <Settings size={16} />
           </button>
@@ -114,16 +127,20 @@ export default function HUD() {
         <InventoryBar />
         <div className="hud-controls-bar">
           <span>
-            <span className="hud-key">WASD</span>Walk
+            <span className="hud-key">WASD</span>
+            {t('hud.walk')}
           </span>
           <span>
-            <span className="hud-key">Drag</span>Look
+            <span className="hud-key">Drag</span>
+            {t('hud.look')}
           </span>
           <span>
-            <span className="hud-key">E</span>Interact
+            <span className="hud-key">E</span>
+            {t('hud.interact')}
           </span>
           <span>
-            <span className="hud-key">J</span>Journal
+            <span className="hud-key">J</span>
+            {t('hud.journal')}
           </span>
         </div>
       </div>

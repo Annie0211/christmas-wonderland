@@ -12,10 +12,10 @@ import {
   MapPin,
 } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
+import { useTranslation } from '../i18n/translations';
 import {
   COLLECTIBLES,
   EXPLORATION_TASKS,
-  HIDDEN_DOOR,
   LOCATIONS,
 } from '../data/worldData';
 
@@ -35,14 +35,25 @@ export default function JournalModal() {
   const discoveredLocations = useGameStore((s) => s.discoveredLocations);
   const collectedItems = useGameStore((s) => s.collectedItems);
   const secretDoorUnlocked = useGameStore((s) => s.secretDoorUnlocked);
+  const wishTreeUnlocked = useGameStore((s) => s.wishTreeUnlocked);
+  const miniGameCompleted = useGameStore((s) => s.miniGameCompleted);
+  const secretAreaDiscovered = useGameStore((s) => s.secretAreaDiscovered);
   const getExplorationPercent = useGameStore((s) => s.getExplorationPercent);
+  const { t } = useTranslation();
 
   if (!showJournalModal) return null;
 
   const progressPct = getExplorationPercent();
-  const stateSnapshot = { discoveredLocations, collectedItems, secretDoorUnlocked };
-  const completedTasksCount = EXPLORATION_TASKS.filter((t) =>
-    t.check(stateSnapshot)
+  const stateSnapshot = {
+    discoveredLocations,
+    collectedItems,
+    secretDoorUnlocked,
+    wishTreeUnlocked,
+    miniGameCompleted,
+    secretAreaDiscovered,
+  };
+  const completedTasksCount = EXPLORATION_TASKS.filter((task) =>
+    task.check(stateSnapshot)
   ).length;
 
   return (
@@ -61,17 +72,17 @@ export default function JournalModal() {
           <div>
             <div className="modal-eyebrow">
               <BookOpen size={13} />
-              <span>Explorer&apos;s Chronicle</span>
+              <span>{t('journal.eyebrow')}</span>
             </div>
             <h2 id="journal-modal-title" className="modal-title">
-              Discovery Journal &amp; Inventory
+              {t('journal.title')}
             </h2>
           </div>
           <button
             type="button"
             className="modal-close-btn"
             onClick={closeJournal}
-            aria-label="Close Discovery Journal"
+            aria-label={t('common.close')}
           >
             <X size={18} />
           </button>
@@ -80,10 +91,15 @@ export default function JournalModal() {
         {/* Exploration Progress Summary */}
         <div className="journal-progress-banner">
           <div className="journal-progress-top">
-            <span>Wonderland Exploration Progress</span>
+            <span>{t('journal.progressLabel')}</span>
             <span>
-              {progressPct}% • {discoveredLocations.length}/{LOCATIONS.length} Locations •{' '}
-              {collectedItems.length}/{COLLECTIBLES.length} Relics
+              {t('journal.summary', {
+                pct: progressPct,
+                locs: discoveredLocations.length,
+                totalLocs: LOCATIONS.length,
+                items: collectedItems.length,
+                totalItems: COLLECTIBLES.length,
+              })}
             </span>
           </div>
           <div className="journal-progress-track">
@@ -104,7 +120,7 @@ export default function JournalModal() {
             onClick={() => setJournalTab('journal')}
           >
             <BookOpen size={14} />
-            <span>Discoveries</span>
+            <span>{t('journal.tabDiscoveries')}</span>
           </button>
           <button
             type="button"
@@ -114,7 +130,12 @@ export default function JournalModal() {
             onClick={() => setJournalTab('inventory')}
           >
             <Backpack size={14} />
-            <span>Inventory ({collectedItems.length}/{COLLECTIBLES.length})</span>
+            <span>
+              {t('journal.tabInventory', {
+                count: collectedItems.length,
+                total: COLLECTIBLES.length,
+              })}
+            </span>
           </button>
           <button
             type="button"
@@ -124,7 +145,12 @@ export default function JournalModal() {
             onClick={() => setJournalTab('tasks')}
           >
             <CheckCircle2 size={14} />
-            <span>Tasks ({completedTasksCount}/{EXPLORATION_TASKS.length})</span>
+            <span>
+              {t('journal.tabTasks', {
+                done: completedTasksCount,
+                total: EXPLORATION_TASKS.length,
+              })}
+            </span>
           </button>
         </div>
 
@@ -133,6 +159,7 @@ export default function JournalModal() {
           <div className="journal-grid">
             {LOCATIONS.map((loc) => {
               const unlocked = discoveredLocations.includes(loc.id);
+              const locName = t(`locations.${loc.id}.name`);
               return (
                 <div
                   key={loc.id}
@@ -143,14 +170,14 @@ export default function JournalModal() {
                       {unlocked ? <MapPin size={18} /> : <Lock size={16} />}
                     </div>
                     <span className={`discovery-status ${unlocked ? '' : 'locked'}`}>
-                      {unlocked ? 'Discovered' : 'Locked'}
+                      {unlocked ? t('journal.statusDiscovered') : t('journal.statusLocked')}
                     </span>
                   </div>
-                  <h4>{unlocked ? loc.name : 'Undiscovered Landmark'}</h4>
+                  <h4>{unlocked ? locName : t('journal.undiscoveredName')}</h4>
                   <p>
                     {unlocked
-                      ? loc.shortDesc
-                      : `Explore the snowy paths to uncover ${loc.name}.`}
+                      ? t(`locations.${loc.id}.shortDesc`)
+                      : t('journal.undiscoveredDesc', { name: locName })}
                   </p>
                   {unlocked && (
                     <button
@@ -162,7 +189,7 @@ export default function JournalModal() {
                         openLocation(loc.id);
                       }}
                     >
-                      Read Storybook Entry
+                      {t('journal.readStory')}
                     </button>
                   )}
                 </div>
@@ -176,14 +203,12 @@ export default function JournalModal() {
                   {secretDoorUnlocked ? <Sparkles size={18} /> : <Lock size={16} />}
                 </div>
                 <span className={`discovery-status ${secretDoorUnlocked ? '' : 'locked'}`}>
-                  {secretDoorUnlocked ? 'Unlocked' : 'Sealed Secret'}
+                  {secretDoorUnlocked ? t('journal.statusUnlocked') : t('journal.statusSealed')}
                 </span>
               </div>
-              <h4>{HIDDEN_DOOR.name}</h4>
+              <h4>{t('door.name')}</h4>
               <p>
-                {secretDoorUnlocked
-                  ? 'You unlocked the northern stone arch with the Golden Key and awakened the Starlight Sanctum.'
-                  : 'An ancient rune-carved doorway stands hidden north of the plaza. It requires the Golden Key.'}
+                {secretDoorUnlocked ? t('journal.doorUnlockedDesc') : t('journal.doorLockedDesc')}
               </p>
             </div>
           </div>
@@ -205,11 +230,17 @@ export default function JournalModal() {
                       {collected ? <Icon size={19} /> : <Lock size={16} />}
                     </div>
                     <span className={`discovery-status ${collected ? '' : 'locked'}`}>
-                      {collected ? 'Collected' : 'Hidden'}
+                      {collected ? t('journal.statusCollected') : t('journal.statusHidden')}
                     </span>
                   </div>
-                  <h4>{item.name}</h4>
-                  <p>{collected ? item.description : `Hint: ${item.locationHint}.`}</p>
+                  <h4>{t(`collectibles.${item.id}.name`)}</h4>
+                  <p>
+                    {collected
+                      ? t(`collectibles.${item.id}.description`)
+                      : t('journal.hintPrefix', {
+                          hint: t(`collectibles.${item.id}.locationHint`),
+                        })}
+                  </p>
                 </div>
               );
             })}
@@ -229,8 +260,8 @@ export default function JournalModal() {
                     <Circle size={20} color="rgba(216,189,131,0.45)" style={{ flexShrink: 0 }} />
                   )}
                   <div>
-                    <div className="task-title">{task.title}</div>
-                    <div className="task-desc">{task.description}</div>
+                    <div className="task-title">{t(`tasks.${task.id}.title`)}</div>
+                    <div className="task-desc">{t(`tasks.${task.id}.description`)}</div>
                   </div>
                 </div>
               );
@@ -240,7 +271,7 @@ export default function JournalModal() {
 
         <footer className="modal-footer" style={{ marginTop: 18 }}>
           <button type="button" className="btn-gold" onClick={closeJournal}>
-            Return to Village
+            {t('journal.returnVillage')}
           </button>
         </footer>
       </div>

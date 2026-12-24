@@ -1,15 +1,19 @@
 import React, { useEffect, useRef } from 'react';
-import { Sparkles, Volume2, VolumeX, Compass, KeyRound } from 'lucide-react';
+import { Sparkles, Volume2, VolumeX, Compass, KeyRound, User, Globe } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
+import { useTranslation } from '../i18n/translations';
 import '../styles/welcome.css';
 
 export default function WelcomeScreen() {
   const canvasRef = useRef(null);
   const enterWorld = useGameStore((s) => s.enterWorld);
+  const selectedCharacter = useGameStore((s) => s.selectedCharacter);
+  const setSelectedCharacter = useGameStore((s) => s.setSelectedCharacter);
   const soundEnabled = useGameStore((s) => s.soundEnabled);
   const toggleSound = useGameStore((s) => s.toggleSound);
   const getExplorationPercent = useGameStore((s) => s.getExplorationPercent);
   const hasEnteredWorld = useGameStore((s) => s.hasEnteredWorld);
+  const { t, language, toggleLanguage } = useTranslation();
 
   const explorationPercent = getExplorationPercent();
 
@@ -224,30 +228,111 @@ export default function WelcomeScreen() {
       <header className="welcome-topbar">
         <div className="welcome-edition-badge">
           <Sparkles size={14} />
-          <span>Interactive 3D Storybook</span>
+          <span>{t('welcome.badge')}</span>
         </div>
 
-        <button
-          type="button"
-          className={`sound-pill-btn ${soundEnabled ? 'active' : ''}`}
-          onClick={toggleSound}
-          aria-label={soundEnabled ? 'Mute winter ambience' : 'Enable winter ambience'}
-        >
-          {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
-          <span>{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button
+            type="button"
+            className="sound-pill-btn"
+            onClick={toggleLanguage}
+            aria-label="Toggle Language"
+          >
+            <Globe size={15} />
+            <span>{language === 'en' ? 'EN / VI' : 'VI / EN'}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`sound-pill-btn ${soundEnabled ? 'active' : ''}`}
+            onClick={toggleSound}
+            aria-label={soundEnabled ? t('common.soundOff') : t('common.soundOn')}
+          >
+            {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+            <span>{soundEnabled ? t('common.soundOn') : t('common.soundOff')}</span>
+          </button>
+        </div>
       </header>
 
       {/* Center Hero */}
       <section className="welcome-hero">
         <div className="welcome-crest">
           <span className="welcome-crest-line" />
-          <span>An Enchanted Winter Village</span>
+          <span>{t('welcome.crest')}</span>
           <span className="welcome-crest-line" />
         </div>
 
-        <h1 className="welcome-title">Christmas Wonderland</h1>
-        <p className="welcome-subtitle">Enter the Magic. Discover the Wonder.</p>
+        <h1 className="welcome-title">{t('welcome.title')}</h1>
+        <p className="welcome-subtitle">{t('welcome.subtitle')}</p>
+
+        {/* Character Selection */}
+        <div
+          role="radiogroup"
+          aria-label={t('welcome.chooseCharacter')}
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            gap: 14,
+            margin: '18px auto 20px',
+            flexWrap: 'wrap',
+          }}
+        >
+          {[
+            { id: 'male', label: t('welcome.maleTitle'), sub: t('welcome.maleSub'), accent: '#72C4F0' },
+            { id: 'female', label: t('welcome.femaleTitle'), sub: t('welcome.femaleSub'), accent: '#F4DCA4' },
+          ].map((char) => {
+            const active = selectedCharacter === char.id;
+            return (
+              <button
+                key={char.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setSelectedCharacter(char.id)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '10px 18px',
+                  borderRadius: 14,
+                  cursor: 'pointer',
+                  border: active
+                    ? `1.5px solid ${char.accent}`
+                    : '1px solid rgba(244, 220, 164, 0.28)',
+                  background: active
+                    ? 'rgba(30, 48, 92, 0.88)'
+                    : 'rgba(16, 26, 52, 0.62)',
+                  color: '#FFF6DE',
+                  boxShadow: active ? `0 0 18px ${char.accent}44` : 'none',
+                  transition: 'all 0.2s ease',
+                  backdropFilter: 'blur(8px)',
+                }}
+              >
+                <span
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: '50%',
+                    display: 'grid',
+                    placeItems: 'center',
+                    background: active ? `${char.accent}28` : 'rgba(255,255,255,0.08)',
+                    border: `1px solid ${active ? char.accent : 'rgba(255,255,255,0.2)'}`,
+                  }}
+                >
+                  <User size={18} color={active ? char.accent : '#DCE8FF'} />
+                </span>
+                <span style={{ textAlign: 'left' }}>
+                  <div style={{ fontWeight: 600, fontSize: '0.96rem', letterSpacing: '0.02em' }}>
+                    {char.label}
+                  </div>
+                  <div style={{ fontSize: '0.76rem', color: 'rgba(243, 232, 210, 0.72)' }}>
+                    {char.sub}
+                  </div>
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
         <div className="welcome-cta-group">
           <button
@@ -256,13 +341,13 @@ export default function WelcomeScreen() {
             onClick={enterWorld}
           >
             <Sparkles size={19} />
-            <span>Enter The World</span>
+            <span>{t('welcome.startBtn')}</span>
           </button>
 
           {hasEnteredWorld && (
             <div className="welcome-progress-pill">
               <Compass size={14} />
-              <span>Saved Journey • {explorationPercent}% Explored</span>
+              <span>{t('welcome.savedJourney', { pct: explorationPercent })}</span>
             </div>
           )}
         </div>
@@ -272,16 +357,16 @@ export default function WelcomeScreen() {
       <footer className="welcome-footer-hints">
         <span className="welcome-hint-item">
           <Compass size={14} color="#D8BD83" />
-          <span>Explore 3 Magical Landmarks</span>
+          <span>{t('welcome.hintLandmarks')}</span>
         </span>
         <span className="welcome-hint-dot" />
         <span className="welcome-hint-item">
           <KeyRound size={14} color="#D8BD83" />
-          <span>Find 3 Hidden Relics &amp; Unlock the Starlight Door</span>
+          <span>{t('welcome.hintRelics')}</span>
         </span>
         <span className="welcome-hint-dot" />
         <span className="welcome-hint-item">
-          <span>WASD to Walk • Mouse to Look • E to Interact</span>
+          <span>{t('welcome.hintControls')}</span>
         </span>
       </footer>
     </main>
